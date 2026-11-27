@@ -35,7 +35,7 @@ public class AdminController {
     }
 
     @PostMapping("/user")
-    public UserResponseDto createAdmin(UserRegisterRequestDto dto){
+    public UserResponseDto createAdmin(@RequestBody UserRegisterRequestDto dto){
         return userService.createAdmin(dto);
     }
 
