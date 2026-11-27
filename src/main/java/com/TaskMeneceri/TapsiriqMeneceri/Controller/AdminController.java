@@ -40,7 +40,7 @@ public class AdminController {
     }
 
     @PutMapping("/users")
-    public UserResponseDto updateRole(@AuthenticationPrincipal CustomUserDetails userDetails , UserRoleUpdateDto dto){
+    public UserResponseDto updateRole(@AuthenticationPrincipal CustomUserDetails userDetails , @RequestBody UserRoleUpdateDto dto){
         User user = userDetails.getUser();
         return userService.updateRole(user , dto);
     }
