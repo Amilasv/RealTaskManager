@@ -1,5 +1,6 @@
 package com.TaskMeneceri.TapsiriqMeneceri.DTO;
 
+import com.TaskMeneceri.TapsiriqMeneceri.Entity.Project;
 import com.TaskMeneceri.TapsiriqMeneceri.Enums.TaskPriority;
 import com.TaskMeneceri.TapsiriqMeneceri.Enums.TaskStatus;
 
@@ -7,58 +8,86 @@ import java.time.LocalDateTime;
 
 public class TaskResponseDto {
 
-    private Long Id;
-    private String Name;
-    private String Description;
-    private TaskStatus Status;
-    private TaskPriority Priority;
-    private LocalDateTime CreatedAt;
+    private Long id;
+    private String title;
+    private String description;
+    private TaskStatus status;
+    private TaskPriority priority;
+    private LocalDateTime createdAt;
+    private LocalDateTime dueDate;
+
+    private Long projectId;
+    private String projectName;
 
     public Long getId() {
-        return Id;
-    }
-
-    public String getName() {
-        return Name;
-    }
-
-    public String getDescription() {
-        return Description;
-    }
-
-    public TaskStatus getStatus() {
-        return Status;
-    }
-
-    public TaskPriority getPriority() {
-        return Priority;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return CreatedAt;
+        return id;
     }
 
     public void setId(Long id) {
-        Id = id;
+        this.id = id;
     }
 
-    public void setName(String name) {
-        Name = name;
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getDescription() {
+        return description;
     }
 
     public void setDescription(String description) {
-        Description = description;
+        this.description = description;
+    }
+
+    public TaskStatus getStatus() {
+        return status;
     }
 
     public void setStatus(TaskStatus status) {
-        Status = status;
+        this.status = status;
+    }
+
+    public TaskPriority getPriority() {
+        return priority;
     }
 
     public void setPriority(TaskPriority priority) {
-        Priority = priority;
+        this.priority = priority;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {
-        CreatedAt = createdAt;
+        this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getDueDate() {
+        return dueDate;
+    }
+
+    public void setDueDate(LocalDateTime dueDate) {
+        this.dueDate = dueDate;
+    }
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
+    }
+
+    public String getProjectName() {
+        return projectName;
+    }
+
+    public void setProjectName(String projectName) {
+        this.projectName = projectName;
     }
 }

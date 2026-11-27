@@ -49,7 +49,7 @@ public class ProjectController {
 
     @GetMapping
     public List<ProjectResponseDto> getAllProjects(@AuthenticationPrincipal CustomUserDetails userDetails){
-        User user = userDetails.getUser();;
+        User user = userDetails.getUser();
         return projectService.getAllProjects(user);
     }
 

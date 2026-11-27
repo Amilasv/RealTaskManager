@@ -12,12 +12,12 @@ import com.TaskMeneceri.TapsiriqMeneceri.Exception.TaskNotFoundException;
 import com.TaskMeneceri.TapsiriqMeneceri.Mapper.TaskMapper;
 import com.TaskMeneceri.TapsiriqMeneceri.Repository.ProjectRepository;
 import com.TaskMeneceri.TapsiriqMeneceri.Repository.TaskRepository;
-import com.TaskMeneceri.TapsiriqMeneceri.Repository.UserRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
+@Transactional
 @Service
 public class TaskService {
 
@@ -37,7 +37,7 @@ public class TaskService {
         task.setStatus(TaskStatus.TODO);
         if (dto.getProjectId() != null) {
             Project project = projectRepository
-                    .findByIdAndOwnerId(dto.getProjectId() , owner.getId())
+                    .findByIdAndOwnerId(dto.getProjectId(), owner.getId())
                     .orElseThrow(() ->
                             new ProjectNotFoundException("Project tapilmadi"));
 
@@ -92,10 +92,10 @@ public class TaskService {
         taskRepository.delete(task);
     }
 
-        public TaskResponseDto changeStatus(Long taskid , User owner , TaskUpdateStatusDto status)  {
-            Task task = taskRepository.findByIdAndOwnerId(taskid , owner.getId()).orElseThrow(() -> new TaskNotFoundException("Bele bir task yoxdur"));
-            task.setStatus(status.getStatus());
-            return taskMapper.toResponseDto(taskRepository.save(task));
-        }
+    public TaskResponseDto changeStatus(Long taskid, User owner, TaskUpdateStatusDto status) {
+        Task task = taskRepository.findByIdAndOwnerId(taskid, owner.getId()).orElseThrow(() -> new TaskNotFoundException("Bele bir task yoxdur"));
+        task.setStatus(status.getStatus());
+        return taskMapper.toResponseDto(taskRepository.save(task));
+    }
 
 }

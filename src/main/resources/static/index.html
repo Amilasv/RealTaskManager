@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Task Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%236c5ce7'/%3E%3Cpath d='m27 52 16 16 30-34' fill='none' stroke='white' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f4f5fb;--surface:rgba(255,255,255,.74);--solid:#fff;--text:#161a2e;--muted:#6a7090;--border:rgba(22,26,46,.09);--primary:#6c5ce7;--primary2:#9b8cff;--accent:#00bfa6;--danger:#ef4565;--shadow:0 12px 32px -14px rgba(50,50,110,.28);--r:18px}
+[data-theme=dark]{color-scheme:dark;--bg:#0c0e1a;--surface:rgba(24,27,46,.74);--solid:#181b2f;--text:#eceefc;--muted:#9aa0c4;--border:rgba(255,255,255,.08);--shadow:0 12px 32px -14px rgba(0,0,0,.7)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .35s,color .35s;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+h1{font-size:28px;letter-spacing:-.02em;line-height:1.2}h2{font-size:20px}h3{font-size:17px}h4{font-size:14px}h5{font-size:15px;font-weight:600}
+.muted{color:var(--muted)}.sm{font-size:13px}.xs{font-size:12px}.center{text-align:center}.grow{flex:1;min-width:0}.mt{margin-top:8px}.pad{padding:22px}
+.ic{width:18px;height:18px;flex:none}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+[hidden]{display:none!important}
+/* background */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.42;animation:float 20s ease-in-out infinite}
+.bg i:nth-child(1){width:440px;height:440px;background:var(--primary);top:-140px;left:-100px}
+.bg i:nth-child(2){width:380px;height:380px;background:var(--accent);bottom:-120px;right:-80px;animation-delay:-7s}
+.bg i:nth-child(3){width:300px;height:300px;background:#ff7eb3;top:42%;left:58%;opacity:.22;animation-delay:-13s}
+[data-theme=dark] .bg i{opacity:.22}[data-theme=dark] .bg i:nth-child(3){opacity:.1}
+@keyframes float{50%{transform:translate(50px,36px) scale(1.12)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{to{background-position:-200% 0}}
+@keyframes grow{from{width:0}}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}}
+.page{animation:fadeUp .45s backwards}
+[style*="--i"]{animation:fadeUp .5s backwards;animation-delay:calc(var(--i)*55ms)}
+.quiet,.quiet *{animation:none!important}
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;font-weight:600;font-size:14px;transition:transform .15s,box-shadow .2s,opacity .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:none}
+.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 10px 22px -10px var(--primary)}
+.btn.ghost{background:var(--surface);border:1px solid var(--border)}
+.btn.danger{background:var(--danger);color:#fff;box-shadow:0 10px 22px -12px var(--danger)}
+.btn.block{width:100%;padding:12px}
+.btn:disabled{opacity:.55;pointer-events:none}
+.btn.loading::after{content:"";width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+.icb{width:34px;height:34px;border-radius:10px;display:inline-grid;place-items:center;color:var(--muted);transition:.15s;flex:none}
+.icb:hover{background:var(--border);color:var(--text)}.icb.dng:hover{color:var(--danger);background:rgba(239,69,101,.13)}.icb.sm{width:28px;height:28px}
+.f{display:grid;gap:6px;margin-bottom:14px}.f>span{font-size:13px;font-weight:600;color:var(--muted)}
+.f input,.f select,.f textarea,.srv input{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--border);background:var(--solid);outline:0;transition:border .2s,box-shadow .2s;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus,.srv input:focus,.sbox:focus-within{border-color:var(--primary);box-shadow:0 0 0 4px color-mix(in srgb,var(--primary) 18%,transparent)}
+.f .bad{border-color:var(--danger)}.err{color:var(--danger);font-size:12px;min-height:0}
+.mini{padding:6px 10px;border-radius:10px;border:1px solid var(--border);background:var(--solid);font-size:13px;max-width:100%}
+.mini.lg{padding:9px 12px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;margin-top:18px;flex-wrap:wrap}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+/* badges */
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap;background:color-mix(in srgb,var(--bc,#888) 16%,transparent);color:var(--bc,var(--muted))}
+.p-LOW{--bc:#10b981}.p-MEDIUM{--bc:#3b82f6}.p-HIGH{--bc:#f59e0b}.p-URGENT{--bc:#ef4565}
+.s-TODO{--bc:#94a3b8}.s-IN_PROGRESS{--bc:#3b82f6}.s-REVIEW{--bc:#f59e0b}.s-DONE{--bc:#10b981}
+.r-ADMIN{--bc:#8b5cf6}.r-USER{--bc:#0ea5e9}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--bc);flex:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--bc) 20%,transparent)}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:24px;position:relative}
+.auth-top{position:absolute;top:18px;right:18px;display:flex;gap:8px;align-items:center}
+.auth-card{width:min(420px,100%);padding:34px 30px;text-align:center;animation:pop .6s cubic-bezier(.2,.9,.3,1.1) backwards}
+.auth-card form{text-align:left;margin-top:22px}
+.auth-card h1{margin-top:14px}
+.logo{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;box-shadow:0 10px 24px -10px var(--primary)}
+.logo .ic{width:22px;height:22px;stroke-width:2.6}
+.logo.lg{width:62px;height:62px;border-radius:19px;animation:float 6s ease-in-out infinite}.logo.lg .ic{width:32px;height:32px}
+.tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:22px;padding:4px;border-radius:14px;background:var(--border)}
+.tabs button{position:relative;z-index:1;padding:9px;font-weight:600;font-size:14px;color:var(--muted);transition:color .25s}.tabs button.on{color:var(--text)}
+.tabs i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:11px;background:var(--solid);box-shadow:0 4px 12px -4px rgba(0,0,0,.2);transition:transform .35s cubic-bezier(.3,.9,.3,1)}
+.srv{margin-top:18px;text-align:left;font-size:13px;color:var(--muted)}.srv summary{cursor:pointer;margin-bottom:8px}
+.langsel{display:inline-flex;align-items:center;gap:4px;padding:0 6px 0 10px;border-radius:10px;background:var(--surface);border:1px solid var(--border);color:var(--muted)}
+.langsel select{border:0;background:none;padding:7px 4px;font-weight:600;font-size:13px;outline:0;cursor:pointer;color:var(--text)}
+/* shell */
+.shell{display:grid;grid-template-columns:262px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;padding:20px 14px;display:flex;flex-direction:column;gap:4px;background:var(--surface);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--border);z-index:40}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 20px;font-size:17px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;color:var(--muted);font-weight:600;transition:.2s}
+.nav:hover{background:var(--border);color:var(--text);transform:translateX(3px)}
+.nav.active{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 10px 22px -12px var(--primary)}
+.uchip{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;background:var(--border)}
+.uchip b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.uchip small{display:block;color:var(--muted);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--primary),#ff7eb3);color:#fff;font-weight:700;flex:none}
+.av.sm{width:28px;height:28px;border-radius:9px;font-size:12px}.av.xl{width:84px;height:84px;border-radius:26px;font-size:34px;margin:0 auto 14px}
+.main-wrap{min-width:0}
+.top{display:flex;align-items:center;gap:10px;padding:16px 28px;position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 65%,transparent)}
+.top h2{font-size:18px}.menu{display:none}
+.main{padding:6px 28px 48px;max-width:1280px;margin:0 auto}
+.scrim{display:none}
+.phead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin:8px 0 22px;flex-wrap:wrap}
+.hero{margin:6px 0 24px}.hero p{margin-top:4px}
+/* dashboard */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:16px}
+.stat{padding:18px;display:flex;align-items:center;gap:14px;transition:transform .25s,box-shadow .25s}
+.stat:hover{transform:translateY(-4px)}
+.sicon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.c1{background:linear-gradient(135deg,#6c5ce7,#9b8cff)}.c2{background:linear-gradient(135deg,#00bfa6,#4fe3c8)}.c3{background:linear-gradient(135deg,#3b82f6,#7cb2ff)}.c4{background:linear-gradient(135deg,#10b981,#6ee7b7)}.c5{background:linear-gradient(135deg,#ef4565,#ff8fa6)}
+.num{font-size:28px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.dgrid{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:16px;margin-bottom:16px}
+.ringwrap{position:relative;width:170px;height:170px;margin:14px auto 4px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.rbg,.rfg{fill:none;stroke-width:9}.rbg{stroke:var(--border)}
+.rfg{stroke:url(#rg);stroke-linecap:round;stroke-dasharray:0 327;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)}
+.rnum{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;font-weight:800}.rnum span{margin-right:-30px}.rnum::after{content:"%";position:absolute;left:calc(50% + 22px);top:calc(50% - 6px);font-size:16px;color:var(--muted);font-weight:700}
+.brow{display:grid;grid-template-columns:110px 1fr 30px;gap:12px;align-items:center;margin:16px 0}.brow b{text-align:right}
+.bar{height:8px;border-radius:9px;background:var(--border);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--primary),var(--accent));animation:grow 1s cubic-bezier(.2,.8,.2,1) backwards}
+.bar i[class*="s-"]{background:var(--bc)}
+.trow{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--border);cursor:pointer;transition:background .15s}
+.trow:first-child{border-top:0}.trow:hover{background:var(--border)}
+.tname{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.list{overflow:hidden}
+/* projects */
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.proj{--c:hsl(var(--h,250) 78% 60%);overflow:hidden;border-top:3px solid var(--c);transition:transform .25s,box-shadow .25s}
+.proj:hover{transform:translateY(-3px)}
+.ph{display:flex;align-items:center;gap:12px;padding:16px 14px 12px 18px;cursor:pointer}
+.pdot{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);flex:none}
+.ph h3{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chev{color:var(--muted);transition:transform .3s;display:grid}.proj.open .chev{transform:rotate(180deg)}
+.proj>.bar{margin:0 18px 6px}
+.pbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}.proj.open .pbody{grid-template-rows:1fr}
+.pin{overflow:hidden;min-height:0}.pin .trow{padding:10px 18px}.empty-in{padding:14px 18px}
+.note{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:18px;border-radius:14px;background:color-mix(in srgb,#f59e0b 14%,transparent);border:1px solid color-mix(in srgb,#f59e0b 35%,transparent);font-size:13px}
+/* tasks */
+.toolbar{display:flex;gap:10px;padding:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.sbox{display:flex;align-items:center;gap:8px;flex:1;min-width:180px;padding:0 12px;border-radius:12px;border:1px solid var(--border);background:var(--solid);color:var(--muted)}
+.sbox input{flex:1;border:0;outline:0;background:none;padding:9px 0;color:var(--text)}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--border)}.seg button{padding:7px 11px;border-radius:9px;color:var(--muted);display:grid;place-items:center}.seg button.on{background:var(--solid);color:var(--primary);box-shadow:0 3px 10px -4px rgba(0,0,0,.25)}
+.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:16px;overflow-x:auto;padding-bottom:10px;align-items:start}
+.col{padding:14px;min-height:260px;transition:outline-color .2s,background .2s;outline:2px dashed transparent;outline-offset:-2px}
+.col.over{outline-color:var(--primary);background:color-mix(in srgb,var(--primary) 8%,var(--surface))}
+.col h4{display:flex;align-items:center;gap:9px;margin-bottom:14px}.col h4 em{margin-left:auto;font-style:normal;font-size:12px;padding:1px 9px;border-radius:99px;background:var(--border);color:var(--muted)}
+.cards{display:grid;gap:12px}.dz{padding:30px 0;border:2px dashed var(--border);border-radius:12px}
+.tcard{padding:14px;border-radius:14px;background:var(--solid);border:1px solid var(--border);cursor:grab;display:grid;gap:8px;transition:transform .2s,box-shadow .2s}
+.tcard:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.tcard.drag{opacity:.45;transform:rotate(2deg)}
+.tt,.tf{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* empty / skeleton */
+.empty{text-align:center;padding:56px 20px;display:grid;gap:10px;justify-items:center}
+.eic{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;background:color-mix(in srgb,var(--primary) 14%,transparent);color:var(--primary);animation:float 5s ease-in-out infinite}.eic .ic{width:34px;height:34px}
+.sk{min-height:96px;height:100%;border-radius:14px;background:linear-gradient(90deg,var(--border) 25%,rgba(128,128,160,.2) 50%,var(--border) 75%);background-size:200% 100%;animation:shine 1.3s linear infinite}
+.sk-card{padding:12px;min-height:110px}.sk-card.tall{min-height:260px}
+/* modal */
+.overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:16px;background:rgba(8,10,25,.55);backdrop-filter:blur(5px);animation:fade .2s}
+.overlay.out{opacity:0;transition:opacity .18s}
+.modal{width:min(500px,100%);max-height:92vh;overflow:auto;padding:26px;background:var(--solid);animation:pop .3s cubic-bezier(.2,.9,.3,1.15)}
+.modal h3{margin-bottom:16px}
+#toasts{position:fixed;right:18px;bottom:18px;display:grid;gap:10px;z-index:200;max-width:calc(100vw - 36px)}
+.toast{padding:13px 18px;border-radius:14px;background:var(--solid);border:1px solid var(--border);box-shadow:0 16px 36px -12px rgba(0,0,0,.4);font-weight:600;font-size:14px;border-left:4px solid #10b981;animation:slideIn .35s cubic-bezier(.2,.9,.3,1.1)}
+.toast.err{border-left-color:var(--danger)}.toast.out{opacity:0;transform:translateX(30px);transition:.3s}
+/* admin + profile */
+.tbl{width:100%;border-collapse:collapse}.tbl th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:12px 16px}
+.tbl td{padding:12px 16px;border-top:1px solid var(--border)}.tbl tbody tr{animation:fadeUp .4s backwards;animation-delay:calc(var(--i,0)*35ms)}.tbl tbody tr:hover td{background:var(--border)}
+.ra{text-align:right;white-space:nowrap}.ucell{display:flex;align-items:center;gap:10px;font-weight:600}.tscroll{overflow-x:auto}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.ucard{display:flex;align-items:center;gap:14px;margin-top:6px}
+.pgrid2{display:grid;grid-template-columns:300px 1fr;gap:16px;align-items:start}.pgrid2 .profile{text-align:center}.pgrid2 .danger-zone{grid-column:1/-1;border-color:color-mix(in srgb,var(--danger) 35%,var(--border))}
+.danger-zone p{margin:6px 0 14px}.cardh{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 6px;gap:10px;flex-wrap:wrap}
+@media(max-width:1050px){.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+ .shell{grid-template-columns:1fr}.side{position:fixed;left:0;top:0;width:274px;transform:translateX(-105%);transition:transform .3s;box-shadow:var(--shadow)}
+ body.nav-open .side{transform:none}.scrim{position:fixed;inset:0;background:rgba(8,10,25,.5);z-index:35;opacity:0;pointer-events:none;transition:.3s;display:block}body.nav-open .scrim{opacity:1;pointer-events:auto}
+ .menu{display:inline-grid}.top{padding:12px 16px}.main{padding:4px 16px 40px}.dgrid,.agrid,.pgrid2{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.board{grid-template-columns:repeat(4,260px)}
+}
+@media(max-width:620px){.pgrid{grid-template-columns:1fr}}
+@media(max-width:520px){.two{grid-template-columns:1fr}h1{font-size:24px}.brow{grid-template-columns:90px 1fr 26px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg"><i></i><i></i><i></i></div>
+<div id="app"></div>
+<div id="modal-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<script>
+'use strict';
+/* ===== utils ===== */
+const LS={get(k,d=''){try{const v=localStorage.getItem(k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ini=s=>(String(s||'?').trim()[0]||'?').toUpperCase();
+
+/* ===== i18n ===== */
+const L={
+en:{appName:"Task Manager",tagline:"Plan, track and finish — together.",login:"Sign in",register:"Create account",email:"Email",password:"Password",username:"Username",n_dashboard:"Dashboard",n_projects:"Projects",n_tasks:"Tasks",n_admin:"Admin",n_profile:"Profile",logout:"Log out",hello:"Hello, {n} 👋",helloSub:"Here is how your work looks today.",totalTasks:"Total tasks",totalProjects:"Projects",inProgress:"In progress",done:"Completed",urgent:"Urgent & open",progress:"Overall progress",byStatus:"By status",recent:"Recent tasks",newProject:"New project",newTask:"New task",editProject:"Edit project",editTask:"Edit task",projectName:"Project name",projectDesc:"Description",title:"Title",description:"Description",priority:"Priority",project:"Project",noProject:"No project",status:"Status",create:"Create",save:"Save",cancel:"Cancel",delete:"Delete",edit:"Edit",confirm:"Are you sure?",delProjMsg:"Delete project “{n}”? This cannot be undone.",delTaskMsg:"Delete task “{n}”? This cannot be undone.",delUserMsg:"Delete user #{id}? This cannot be undone.",search:"Search…",allPrio:"All priorities",allProj:"All projects",unassigned:"No project",board:"Board",list:"List",emptyTasks:"No tasks yet",emptyTasksSub:"Create your first task to get started.",emptyProj:"No projects yet",emptyProjSub:"Projects help you group related tasks.",addTask:"Add task",tasksCount:"{n} tasks",noTasksIn:"No tasks in this project yet.",dropHere:"Drop tasks here",saved:"Saved",deleted:"Deleted",sessionExpired:"Session expired. Please sign in again.",netErr:"Cannot reach the server. Is the backend running?",denied:"Access denied",deniedSub:"This area is for administrators only.",retry:"Try again",users:"Users",createAdmin:"Create admin",lookup:"Find user by ID",userId:"User ID",find:"Find",role:"Role",changeRole:"Change role",apply:"Apply",roleMsg:"Set role of user #{id} to {r}?",noIdHint:"The user list has no “id” field, so per-row actions are hidden. Add id to UserResponseDto or use “Find user by ID”.",noPidHint:"Some task responses contain a project name but no projectId. Return projectId from TaskResponseDto so tasks can be grouped reliably.",profileTitle:"My profile",dangerZone:"Danger zone",delAccount:"Delete my account",delAccMsg:"This permanently deletes your account. Type your username to confirm.",theme:"Toggle theme",server:"Server address",welcomeBack:"Welcome back!",accCreated:"Account created",adminCreated:"Admin created",roleUpdated:"Role updated",userDeleted:"User deleted",notFound:"Not found",reloginNeeded:"Username changed — please sign in again.",clear:"Clear filters",noMatch:"Nothing matches your filters",v_req:"Required",v_min:"At least {n} characters",v_max:"At most {n} characters",v_email:"Enter a valid email",p_LOW:"Low",p_MEDIUM:"Medium",p_HIGH:"High",p_URGENT:"Urgent",s_TODO:"To do",s_IN_PROGRESS:"In progress",s_REVIEW:"Review",s_DONE:"Done"},
+az:{appName:"Tapşırıq Meneceri",tagline:"Planla, izlə və birlikdə tamamla.",login:"Daxil ol",register:"Hesab yarat",email:"E-poçt",password:"Parol",username:"İstifadəçi adı",n_dashboard:"İdarə paneli",n_projects:"Layihələr",n_tasks:"Tapşırıqlar",n_admin:"Admin",n_profile:"Profil",logout:"Çıxış",hello:"Salam, {n} 👋",helloSub:"Bu gün işlərinin vəziyyəti belədir.",totalTasks:"Cəmi tapşırıq",totalProjects:"Layihələr",inProgress:"İcrada",done:"Tamamlanıb",urgent:"Təcili və açıq",progress:"Ümumi irəliləyiş",byStatus:"Statusa görə",recent:"Son tapşırıqlar",newProject:"Yeni layihə",newTask:"Yeni tapşırıq",editProject:"Layihəni redaktə et",editTask:"Tapşırığı redaktə et",projectName:"Layihənin adı",projectDesc:"Təsvir",title:"Başlıq",description:"Təsvir",priority:"Prioritet",project:"Layihə",noProject:"Layihəsiz",status:"Status",create:"Yarat",save:"Yadda saxla",cancel:"Ləğv et",delete:"Sil",edit:"Redaktə",confirm:"Əminsən?",delProjMsg:"“{n}” layihəsi silinsin? Bu geri qaytarıla bilməz.",delTaskMsg:"“{n}” tapşırığı silinsin? Bu geri qaytarıla bilməz.",delUserMsg:"#{id} istifadəçisi silinsin? Bu geri qaytarıla bilməz.",search:"Axtar…",allPrio:"Bütün prioritetlər",allProj:"Bütün layihələr",unassigned:"Layihəsiz",board:"Lövhə",list:"Siyahı",emptyTasks:"Hələ tapşırıq yoxdur",emptyTasksSub:"Başlamaq üçün ilk tapşırığını yarat.",emptyProj:"Hələ layihə yoxdur",emptyProjSub:"Layihələr əlaqəli tapşırıqları qruplaşdırmağa kömək edir.",addTask:"Tapşırıq əlavə et",tasksCount:"{n} tapşırıq",noTasksIn:"Bu layihədə hələ tapşırıq yoxdur.",dropHere:"Tapşırığı bura at",saved:"Yadda saxlanıldı",deleted:"Silindi",sessionExpired:"Sessiya bitdi. Yenidən daxil ol.",netErr:"Serverə qoşulmaq olmur. Backend işləyir?",denied:"Giriş qadağandır",deniedSub:"Bu bölmə yalnız adminlər üçündür.",retry:"Yenidən cəhd et",users:"İstifadəçilər",createAdmin:"Admin yarat",lookup:"ID ilə istifadəçi tap",userId:"İstifadəçi ID",find:"Tap",role:"Rol",changeRole:"Rolu dəyiş",apply:"Tətbiq et",roleMsg:"#{id} istifadəçisinin rolu {r} olsun?",noIdHint:"İstifadəçi siyahısında “id” sahəsi yoxdur, ona görə sətir əməliyyatları gizlidir. UserResponseDto-ya id əlavə et və ya “ID ilə istifadəçi tap”dan istifadə et.",noPidHint:"Bəzi tapşırıq cavablarında layihə adı var, amma projectId yoxdur. Tapşırıqların düzgün qruplaşdırılması üçün TaskResponseDto projectId qaytarmalıdır.",profileTitle:"Profilim",dangerZone:"Təhlükəli zona",delAccount:"Hesabımı sil",delAccMsg:"Bu, hesabını birdəfəlik silir. Təsdiq üçün istifadəçi adını yaz.",theme:"Mövzunu dəyiş",server:"Server ünvanı",welcomeBack:"Xoş gəldin!",accCreated:"Hesab yaradıldı",adminCreated:"Admin yaradıldı",roleUpdated:"Rol yeniləndi",userDeleted:"İstifadəçi silindi",notFound:"Tapılmadı",reloginNeeded:"İstifadəçi adı dəyişdi — yenidən daxil ol.",clear:"Filtrləri təmizlə",noMatch:"Filtrlərə uyğun nəticə yoxdur",v_req:"Tələb olunur",v_min:"Ən azı {n} simvol",v_max:"Ən çoxu {n} simvol",v_email:"Düzgün e-poçt yaz",p_LOW:"Aşağı",p_MEDIUM:"Orta",p_HIGH:"Yüksək",p_URGENT:"Təcili",s_TODO:"Görüləcək",s_IN_PROGRESS:"İcrada",s_REVIEW:"Yoxlamada",s_DONE:"Bitib"},
+tr:{appName:"Görev Yöneticisi",tagline:"Planla, takip et ve birlikte tamamla.",login:"Giriş yap",register:"Hesap oluştur",email:"E-posta",password:"Şifre",username:"Kullanıcı adı",n_dashboard:"Panel",n_projects:"Projeler",n_tasks:"Görevler",n_admin:"Yönetici",n_profile:"Profil",logout:"Çıkış",hello:"Merhaba, {n} 👋",helloSub:"İşlerinin bugünkü durumu şöyle.",totalTasks:"Toplam görev",totalProjects:"Projeler",inProgress:"Devam eden",done:"Tamamlanan",urgent:"Acil ve açık",progress:"Genel ilerleme",byStatus:"Duruma göre",recent:"Son görevler",newProject:"Yeni proje",newTask:"Yeni görev",editProject:"Projeyi düzenle",editTask:"Görevi düzenle",projectName:"Proje adı",projectDesc:"Açıklama",title:"Başlık",description:"Açıklama",priority:"Öncelik",project:"Proje",noProject:"Projesiz",status:"Durum",create:"Oluştur",save:"Kaydet",cancel:"İptal",delete:"Sil",edit:"Düzenle",confirm:"Emin misin?",delProjMsg:"“{n}” projesi silinsin mi? Bu işlem geri alınamaz.",delTaskMsg:"“{n}” görevi silinsin mi? Bu işlem geri alınamaz.",delUserMsg:"#{id} kullanıcısı silinsin mi? Bu işlem geri alınamaz.",search:"Ara…",allPrio:"Tüm öncelikler",allProj:"Tüm projeler",unassigned:"Projesiz",board:"Pano",list:"Liste",emptyTasks:"Henüz görev yok",emptyTasksSub:"Başlamak için ilk görevini oluştur.",emptyProj:"Henüz proje yok",emptyProjSub:"Projeler ilgili görevleri gruplamana yardım eder.",addTask:"Görev ekle",tasksCount:"{n} görev",noTasksIn:"Bu projede henüz görev yok.",dropHere:"Görevi buraya bırak",saved:"Kaydedildi",deleted:"Silindi",sessionExpired:"Oturum süresi doldu. Lütfen tekrar giriş yap.",netErr:"Sunucuya ulaşılamıyor. Backend çalışıyor mu?",denied:"Erişim reddedildi",deniedSub:"Bu bölüm yalnızca yöneticiler içindir.",retry:"Tekrar dene",users:"Kullanıcılar",createAdmin:"Yönetici oluştur",lookup:"ID ile kullanıcı bul",userId:"Kullanıcı ID",find:"Bul",role:"Rol",changeRole:"Rolü değiştir",apply:"Uygula",roleMsg:"#{id} kullanıcısının rolü {r} olsun mu?",noIdHint:"Kullanıcı listesinde “id” alanı yok, bu yüzden satır işlemleri gizli. UserResponseDto'ya id ekle veya “ID ile kullanıcı bul”u kullan.",noPidHint:"Bazı görev yanıtlarında proje adı var ancak projectId yok. Görevleri doğru gruplamak için TaskResponseDto projectId döndürmelidir.",profileTitle:"Profilim",dangerZone:"Tehlikeli bölge",delAccount:"Hesabımı sil",delAccMsg:"Bu işlem hesabını kalıcı olarak siler. Onaylamak için kullanıcı adını yaz.",theme:"Temayı değiştir",server:"Sunucu adresi",welcomeBack:"Tekrar hoş geldin!",accCreated:"Hesap oluşturuldu",adminCreated:"Yönetici oluşturuldu",roleUpdated:"Rol güncellendi",userDeleted:"Kullanıcı silindi",notFound:"Bulunamadı",reloginNeeded:"Kullanıcı adı değişti — lütfen tekrar giriş yap.",clear:"Filtreleri temizle",noMatch:"Filtrelere uyan sonuç yok",v_req:"Zorunlu",v_min:"En az {n} karakter",v_max:"En fazla {n} karakter",v_email:"Geçerli bir e-posta gir",p_LOW:"Düşük",p_MEDIUM:"Orta",p_HIGH:"Yüksek",p_URGENT:"Acil",s_TODO:"Yapılacak",s_IN_PROGRESS:"Devam ediyor",s_REVIEW:"İncelemede",s_DONE:"Bitti"},
+ru:{appName:"Менеджер задач",tagline:"Планируйте, отслеживайте и завершайте вместе.",login:"Войти",register:"Создать аккаунт",email:"Эл. почта",password:"Пароль",username:"Имя пользователя",n_dashboard:"Панель",n_projects:"Проекты",n_tasks:"Задачи",n_admin:"Админ",n_profile:"Профиль",logout:"Выйти",hello:"Привет, {n} 👋",helloSub:"Вот как обстоят дела сегодня.",totalTasks:"Всего задач",totalProjects:"Проекты",inProgress:"В работе",done:"Завершено",urgent:"Срочные открытые",progress:"Общий прогресс",byStatus:"По статусу",recent:"Последние задачи",newProject:"Новый проект",newTask:"Новая задача",editProject:"Редактировать проект",editTask:"Редактировать задачу",projectName:"Название проекта",projectDesc:"Описание",title:"Название",description:"Описание",priority:"Приоритет",project:"Проект",noProject:"Без проекта",status:"Статус",create:"Создать",save:"Сохранить",cancel:"Отмена",delete:"Удалить",edit:"Изменить",confirm:"Вы уверены?",delProjMsg:"Удалить проект «{n}»? Это действие необратимо.",delTaskMsg:"Удалить задачу «{n}»? Это действие необратимо.",delUserMsg:"Удалить пользователя #{id}? Это действие необратимо.",search:"Поиск…",allPrio:"Все приоритеты",allProj:"Все проекты",unassigned:"Без проекта",board:"Доска",list:"Список",emptyTasks:"Задач пока нет",emptyTasksSub:"Создайте первую задачу, чтобы начать.",emptyProj:"Проектов пока нет",emptyProjSub:"Проекты помогают группировать связанные задачи.",addTask:"Добавить задачу",tasksCount:"Задач: {n}",noTasksIn:"В этом проекте пока нет задач.",dropHere:"Перетащите задачу сюда",saved:"Сохранено",deleted:"Удалено",sessionExpired:"Сессия истекла. Войдите снова.",netErr:"Не удаётся подключиться к серверу. Бэкенд запущен?",denied:"Доступ запрещён",deniedSub:"Этот раздел только для администраторов.",retry:"Повторить",users:"Пользователи",createAdmin:"Создать админа",lookup:"Найти пользователя по ID",userId:"ID пользователя",find:"Найти",role:"Роль",changeRole:"Сменить роль",apply:"Применить",roleMsg:"Назначить пользователю #{id} роль {r}?",noIdHint:"В списке пользователей нет поля «id», поэтому действия в строках скрыты. Добавьте id в UserResponseDto или используйте «Найти пользователя по ID».",noPidHint:"В некоторых ответах задач есть название проекта, но нет projectId. Для правильной группировки TaskResponseDto должен возвращать projectId.",profileTitle:"Мой профиль",dangerZone:"Опасная зона",delAccount:"Удалить мой аккаунт",delAccMsg:"Аккаунт будет удалён навсегда. Для подтверждения введите имя пользователя.",theme:"Сменить тему",server:"Адрес сервера",welcomeBack:"С возвращением!",accCreated:"Аккаунт создан",adminCreated:"Админ создан",roleUpdated:"Роль обновлена",userDeleted:"Пользователь удалён",notFound:"Не найдено",reloginNeeded:"Имя пользователя изменено — войдите снова.",clear:"Сбросить фильтры",noMatch:"Нет совпадений с фильтрами",v_req:"Обязательно",v_min:"Минимум {n} символов",v_max:"Максимум {n} символов",v_email:"Введите корректную почту",p_LOW:"Низкий",p_MEDIUM:"Средний",p_HIGH:"Высокий",p_URGENT:"Срочный",s_TODO:"К выполнению",s_IN_PROGRESS:"В работе",s_REVIEW:"На проверке",s_DONE:"Готово"}
+};
+const LOC={az:'az-AZ',tr:'tr-TR',en:'en-GB',ru:'ru-RU'};
+let lang=LS.get('lang');
+if(!L[lang])lang=({az:'az',tr:'tr',ru:'ru'})[(navigator.language||'en').slice(0,2)]||'en';
+const t=(k,v)=>{let s=L[lang][k]??L.en[k]??k;if(v)for(const a in v)s=s.replace('{'+a+'}',()=>v[a]);return s};
+const fmt=d=>{if(!d)return'';const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString(LOC[lang],{day:'numeric',month:'short',year:'numeric'})};
+
+/* ===== icons ===== */
+const IC={dash:'<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',task:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',plus:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/>',edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',chev:'<path d="m6 9 6 6 6-6"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',grid:'<rect x="3" y="3" width="7" height="18" rx="2"/><rect x="14" y="3" width="7" height="12" rx="2"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',check:'<path d="m5 12 5 5 9-10"/>',bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||''}</svg>`;
+
+/* ===== state ===== */
+const PRIOS=['LOW','MEDIUM','HIGH','URGENT'],STATUSES=['TODO','IN_PROGRESS','REVIEW','DONE'];
+const S={token:LS.get('token'),user:null,view:'dashboard',projects:[],tasks:[],loaded:false,open:new Set(),f:{q:'',prio:'',proj:'',mode:LS.get('mode','board')==='list'?'list':'board'},rt:0};
+function normalizeApiBase(value) {
+    let url = String(value || '').trim().replace(/\/+$/, '');
+
+    // Əvvəlki səhv saxlanılmış endpoint-ləri təmizlə
+    url = url.replace(/\/(auth\/register|auth\/login|register|login|auth)$/i, '');
+
+    // API bazası /api ilə bitməlidir
+    if (!/\/api$/i.test(url)) {
+        url += '/api';
+    }
+
+    return url;
+}
+
+let API = normalizeApiBase(LS.get('api', 'http://localhost:8080/api'));
+let theme = LS.get('theme');
+let authMode = 'login';
+if(theme!=='dark'&&theme!=='light')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+// Köhnə brauzer xəritələməsi artıq istifadə edilmir: əlaqə backend-dən gəlir.
+LS.del('tmap');
+const pId = p => p.projectId ?? p.id;
+const pName = p => p.projectName ?? p.name ?? '';
+const tName = x => x.title ?? x.name ?? '';
+
+// Task–Project əlaqəsinin yeganə mənbəyi backend cavabıdır.
+const taskPid = x => x?.projectId ?? x?.project?.projectId ?? x?.project?.id ?? null;
+
+const projOf = x => {
+    const id = taskPid(x);
+    if (id == null) return null;
+    return S.projects.find(p => String(pId(p)) === String(id)) || null;
+};
+
+const taskProjectName = x =>
+    x?.projectName ??
+    x?.project?.projectName ??
+    (projOf(x) ? pName(projOf(x)) : '');
+function jwt(){try{const p=S.token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/');return JSON.parse(decodeURIComponent(atob(p).split('').map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('')))}catch{return null}}
+const expired=()=>{const j=jwt();return!!(j&&j.exp&&j.exp*1000<Date.now()+2000)};
+function showAdmin(){const j=jwt();if(!j)return true;const f=['role','roles','authorities','authority','scope','scopes'].filter(k=>k in j);return!f.length||JSON.stringify(f.map(k=>j[k])).toUpperCase().includes('ADMIN')}
+
+/* ===== api ===== */
+class ApiError extends Error{constructor(s,m){super(m);this.status=s}}
+function errMsg(d,st){
+ if(d&&typeof d==='object'){
+  if(Array.isArray(d.errors)&&d.errors.length){const e=d.errors[0];return typeof e==='string'?e:(e.defaultMessage||e.message||JSON.stringify(e))}
+  if(d.errors&&typeof d.errors==='object'){const v=Object.values(d.errors)[0];if(v)return String(v)}
+  const m=d.message||d.error||d.detail||d.title;if(m)return String(m)}
+ if(typeof d==='string'&&d.trim()&&d.length<200&&!d.trim().startsWith('<'))return d;
+ return({400:'Bad request',401:'Unauthorized',403:t('denied'),404:t('notFound'),409:'Conflict',500:'Server error'})[st]||('HTTP '+st)}
+async function api(path,o={}){
+ const{method='GET',body,query}=o,auth=path.startsWith('/auth');
+ if(S.token&&!auth&&expired()){logout(true);throw new ApiError(401,t('sessionExpired'))}
+ let url=API+path;
+ if(query){const p=new URLSearchParams();for(const k in query)if(query[k]!==undefined&&query[k]!=='')p.append(k,query[k]);const s=p.toString();if(s)url+='?'+s}
+ const h={Accept:'application/json'};if(body!==undefined)h['Content-Type']='application/json';if(S.token&&!auth)h.Authorization='Bearer '+S.token;
+ let res;try{res=await fetch(url,{method,headers:h,body:body!==undefined?JSON.stringify(body):undefined})}catch{throw new ApiError(0,t('netErr'))}
+ const txt=await res.text();let d=null;if(txt){try{d=JSON.parse(txt)}catch{d=txt}}
+ if(!res.ok){if(res.status===401&&S.token&&!auth)logout(true);throw new ApiError(res.status,errMsg(d,res.status))}
+ return d}
+const E=encodeURIComponent;
+const A={
+ login:b=>api('/auth/login',{method:'POST',body:b}),register:b=>api('/auth/register',{method:'POST',body:b}),
+ me:()=>api('/users/me'),updMe:b=>api('/users/me',{method:'PUT',body:b}),delMe:()=>api('/users/me',{method:'DELETE'}),
+ projects:()=>api('/projects'),addProject:b=>api('/projects',{method:'POST',body:b}),updProject:(id,b)=>api('/projects/updateproject/'+E(id),{method:'PUT',body:b}),delProject:id=>api('/projects/deleteproject/'+E(id),{method:'DELETE'}),
+ tasks:()=>api('/tasks'),task:id=>api('/tasks/'+E(id)),addTask:b=>api('/tasks/create',{method:'POST',body:b}),updTask:(id,b)=>api('/tasks/update/'+E(id),{method:'PUT',body:b}),delTask:id=>api('/tasks/delete/'+E(id),{method:'DELETE'}),setStatus:(id,status)=>api('/tasks/'+E(id)+'/status',{method:'PATCH',body:{status}}),
+ users:()=>api('/admin/users'),user:id=>api('/admin/user/'+E(id)),delUser:id=>api('/admin/user/'+E(id),{method:'DELETE'}),mkAdmin:q=>api('/admin/user',{method:'POST',query:q}),setRole:q=>api('/admin/users',{method:'PUT',query:q})
+};
+async function refreshTasks(){try{const r=await A.tasks();S.tasks=Array.isArray(r)?r:[]}catch(e){if(e.status!==401)toast(e.message,'err')}}
+async function refreshProjects(){try{const r=await A.projects();S.projects=Array.isArray(r)?r:[]}catch(e){if(e.status!==401)toast(e.message,'err')}}
+async function loadData(){await Promise.all([refreshProjects(),refreshTasks()]);S.loaded=true}
+
+/* ===== ui helpers ===== */
+function toast(msg,type='ok'){const el=document.createElement('div');el.className='toast '+type;el.textContent=msg;$('#toasts').append(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320)},3800)}
+function openModal(html,onClose){
+ const ov=document.createElement('div');ov.className='overlay';ov.innerHTML=`<div class="modal card" role="dialog" aria-modal="true">${html}</div>`;
+ let closed=false;const esck=e=>{if(e.key==='Escape'&&$$('.overlay').pop()===ov)close()};
+ function close(){if(closed)return;closed=true;document.removeEventListener('keydown',esck);ov.classList.add('out');setTimeout(()=>ov.remove(),180);onClose&&onClose()}
+ document.addEventListener('keydown',esck);ov.addEventListener('mousedown',e=>{if(e.target===ov)close()});
+ $('#modal-root').append(ov);const f=ov.querySelector('input:not([type=hidden]),select,textarea')||ov.querySelector('button');f&&f.focus();
+ return{el:ov,box:ov.firstElementChild,close}}
+function confirmBox(msg,{danger=true,okText=t('delete')}={}){return new Promise(res=>{
+ let done=false;const fin=v=>{if(!done){done=true;res(v)}};
+ const m=openModal(`<h3>${esc(t('confirm'))}</h3><p class="muted">${esc(msg)}</p><div class="actions"><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn ${danger?'danger':'primary'}" data-ok>${esc(okText)}</button></div>`,()=>fin(false));
+ $('[data-x]',m.el).onclick=()=>m.close();$('[data-ok]',m.el).onclick=()=>{fin(true);m.close()}})}
+const busy=(b,on)=>{if(b){b.disabled=!!on;b.classList.toggle('loading',!!on)}};
+function fieldErr(i){const rules=(i.dataset.rule||'').split('|').filter(Boolean),v=i.value;
+ if(!v&&!rules.includes('req'))return'';
+ for(const r of rules){const[k,a]=r.split(':');
+  if(k==='req'&&!v.trim())return t('v_req');if(k==='min'&&v.length<+a)return t('v_min',{n:a});if(k==='max'&&v.length>+a)return t('v_max',{n:a});
+  if(k==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()))return t('v_email')}
+ return''}
+function validateForm(f){let ok=true;$$('[data-rule]',f).forEach(i=>{const e=fieldErr(i),s=i.closest('.f').querySelector('.err');s.textContent=e;i.classList.toggle('bad',!!e);if(e)ok=false});return ok}
+const stat=(i,l,v,c,n)=>`<div class="card stat" style="--i:${n}"><div class="sicon ${c}">${ic(i)}</div><div><div class="num" data-n="${v}">0</div><div class="muted sm">${esc(l)}</div></div></div>`;
+const empty=(icon,h,sub,act,btn)=>`<div class="empty"><div class="eic">${ic(icon)}</div><h3>${esc(h)}</h3><p class="muted">${esc(sub||'')}</p>${act?`<button class="btn primary" data-act="${act}">${ic('plus')}${esc(btn)}</button>`:''}</div>`;
+const skeleton=()=>`<div class="stats">${'<div class="card sk-card"><div class="sk"></div></div>'.repeat(4)}</div><div class="card sk-card tall"><div class="sk"></div></div>`;
+const pb=x=>x.priority?`<span class="badge p-${esc(x.priority)}">${esc(t('p_'+x.priority))}</span>`:'';
+const statusSel=x=>`<select class="mini" data-status="${esc(x.id)}" aria-label="${esc(t('status'))}">${STATUSES.map(s=>`<option value="${s}"${x.status===s?' selected':''}>${esc(t('s_'+s))}</option>`).join('')}</select>`;
+const rowTask = x => {
+    const projectName = taskProjectName(x);
+
+    return `
+        <div class="trow" data-tid="${esc(x.id)}">
+            <span class="dot s-${esc(x.status)}"></span>
+
+            <div class="grow">
+                <div class="tname">${esc(tName(x))}</div>
+
+                <div class="muted xs">
+                    ${projectName
+                        ? `📁 ${esc(projectName)}`
+                        : esc(t('noProject'))}
+                </div>
+            </div>
+
+            ${pb(x)}
+            ${statusSel(x)}
+        </div>
+    `;
+};
+const tCard = (x, i) => {
+    const projectName = taskProjectName(x);
+
+    return `
+        <div class="tcard"
+             draggable="true"
+             data-tid="${esc(x.id)}"
+             style="--i:${Math.min(i,10)}">
+
+            <div class="tt">
+                ${pb(x)}
+
+                <button class="icb sm dng"
+                        data-act="deltask"
+                        data-id="${esc(x.id)}"
+                        title="${esc(t('delete'))}">
+                    ${ic('trash')}
+                </button>
+            </div>
+
+            <h5>${esc(tName(x))}</h5>
+
+            ${x.description
+                ? `<p class="muted sm clamp">${esc(x.description)}</p>`
+                : ''}
+
+            <div class="tf">
+                <span class="muted xs">
+                    📁 ${esc(projectName || t('noProject'))}
+                </span>
+
+                <span class="muted xs">
+                    ${esc(fmt(x.createdAt))}
+                </span>
+            </div>
+
+            ${statusSel(x)}
+        </div>
+    `;
+};const langSel=()=>`<label class="langsel">${ic('globe')}<select data-lang aria-label="Language">${['az','tr','en','ru'].map(l=>`<option value="${l}"${lang===l?' selected':''}>${l.toUpperCase()}</option>`).join('')}</select></label>`;
+const themeBtn=()=>`<button class="icb" data-theme-btn title="${esc(t('theme'))}" aria-label="${esc(t('theme'))}"></button>`;
+const logo=c=>`<span class="logo ${c||''}">${ic('check')}</span>`;
+function applyTheme(){document.documentElement.dataset.theme=theme;$$('[data-theme-btn]').forEach(b=>b.innerHTML=ic(theme==='dark'?'sun':'moon'))}
+function countUp(root){$$('[data-n]',root).forEach(el=>{const to=+el.dataset.n||0;if(!to||matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=to;return}const t0=performance.now();const step=now=>{const k=Math.min(1,(now-t0)/800);el.textContent=Math.round(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
+
+/* ===== auth ===== */
+function authPage(mode){
+ if(mode)authMode=mode;const reg=authMode==='register';
+ $('#app').innerHTML=`<div class="auth"><div class="auth-top">${langSel()}${themeBtn()}</div><div class="card auth-card">${logo('lg')}<h1>${esc(t('appName'))}</h1><p class="muted">${esc(t('tagline'))}</p>
+ <div class="tabs"><button type="button" data-auth="login" class="${reg?'':'on'}">${esc(t('login'))}</button><button type="button" data-auth="register" class="${reg?'on':''}">${esc(t('register'))}</button><i style="transform:translateX(${reg?100:0}%)"></i></div>
+ <form id="af" novalidate>${reg?`<label class="f"><span>${esc(t('username'))}</span><input name="username" autocomplete="username" data-rule="req|min:3|max:20"><small class="err"></small></label>`:''}
+ <label class="f"><span>${esc(t('email'))}</span><input name="email" type="email" autocomplete="email" data-rule="req|email"><small class="err"></small></label>
+ <label class="f"><span>${esc(t('password'))}</span><input name="password" type="password" autocomplete="${reg?'new-password':'current-password'}" data-rule="req${reg?'|min:8':''}"><small class="err"></small></label>
+ <button class="btn primary block">${esc(reg?t('register'):t('login'))}</button></form>
+ <details class="srv"><summary>${esc(t('server'))}</summary><input id="apiurl" value="${esc(API)}" spellcheck="false"></details></div></div>`;
+ applyTheme();
+ $$('[data-auth]').forEach(b=>b.onclick=()=>authPage(b.dataset.auth));
+ const f=$('#af');f.elements.email.focus();
+ f.onsubmit=async e=>{e.preventDefault();if(!validateForm(f))return;
+const u = $('#apiurl').value.trim();
+
+if (u) {
+    API = normalizeApiBase(u);
+    LS.set('api', API);
+}  const b=$('.primary',f);busy(b,1);
+  try{const email=f.elements.email.value.trim(),password=f.elements.password.value;
+   if(reg){await A.register({username:f.elements.username.value.trim(),email,password});toast(t('accCreated'))}
+   const r=await A.login({email,password});if(!r||!r.token)throw new ApiError(0,'Token not received');
+   S.token=r.token;LS.set('token',r.token);toast(t('welcomeBack'));enter()}
+  catch(err){toast(err.message,'err');busy(b,0)}}}
+function logout(exp){S.token='';S.user=null;S.projects=[];S.tasks=[];S.loaded=false;S.rt++;LS.del('token');try{history.replaceState(null,'',location.pathname+location.search)}catch{}authMode='login';authPage();if(exp)toast(t('sessionExpired'),'err')}
+
+/* ===== shell + routing ===== */
+function renderShell(){
+ const nav=[['dashboard','dash'],['projects','folder'],['tasks','task'],...(showAdmin()?[['admin','shield']]:[]),['profile','user']];
+ $('#app').innerHTML=`<div class="shell"><aside class="side"><div class="brand">${logo()}<b>${esc(t('appName'))}</b></div>
+ ${nav.map(([v,i])=>`<a class="nav" href="#/${v}" data-v="${v}">${ic(i)}<span>${esc(t('n_'+v))}</span></a>`).join('')}
+ <div class="grow"></div><div class="uchip"><span class="av" id="uav"></span><div class="grow"><b id="uname"></b><small id="umail"></small></div><button class="icb" data-logout title="${esc(t('logout'))}" aria-label="${esc(t('logout'))}">${ic('out')}</button></div></aside>
+ <div class="scrim" data-menu></div>
+ <div class="main-wrap"><header class="top"><button class="icb menu" data-menu aria-label="Menu">${ic('menu')}</button><h2 id="ptitle"></h2><div class="grow"></div>${langSel()}${themeBtn()}</header><main id="main" class="main"></main></div></div>`;
+ applyTheme();updateUserChip();bindMain()}
+function updateUserChip(){const u=S.user||{};const a=$('#uav');if(!a)return;a.textContent=ini(u.username||u.email);$('#uname').textContent=u.username||'';$('#umail').textContent=u.email||''}
+async function enter(){renderShell();S.loaded=false;route();try{S.user=await A.me();updateUserChip()}catch{}await loadData();if(S.token)route()}
+function route(){
+ if(!S.token)return;
+ const v=(location.hash.replace(/^#\/?/,'')||'dashboard').split('/')[0];
+ S.view=['dashboard','projects','tasks','admin','profile'].includes(v)?v:'dashboard';
+ document.body.classList.remove('nav-open');
+ $$('.nav').forEach(a=>a.classList.toggle('active',a.dataset.v===S.view));
+ const pt=$('#ptitle');if(pt)pt.textContent=t('n_'+S.view);
+ return renderView(false)}
+async function renderView(quiet){
+ const m=$('#main');if(!m||!S.token)return;const view=S.view,tok=++S.rt;let h='';
+ try{
+  if(view==='admin'){m.innerHTML=`<div class="page${quiet?' quiet':''}">${skeleton()}</div>`;h=await vAdmin();if(tok!==S.rt)return}
+  else if(!S.loaded&&view!=='profile')h=skeleton();
+  else h=({dashboard:vDashboard,projects:vProjects,tasks:vTasks,profile:vProfile})[view]()
+ }catch(e){h=empty('x',e.message||'Error','')}
+ m.innerHTML=`<div class="page${quiet?' quiet':''}">${h}</div>`;
+ countUp(m);$$('[data-ring]',m).forEach(el=>requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.strokeDasharray=`${el.dataset.ring*3.2673} 327`})))}
+
+/* ===== views ===== */
+function vDashboard(){
+ const T=S.tasks,total=T.length,cnt=s=>T.filter(x=>x.status===s).length,done=cnt('DONE'),urg=T.filter(x=>x.priority==='URGENT'&&x.status!=='DONE').length,pct=total?Math.round(done*100/total):0;
+ const bars=STATUSES.map(s=>`<div class="brow"><span class="sm">${esc(t('s_'+s))}</span><div class="bar"><i class="s-${s}" style="width:${total?cnt(s)*100/total:0}%"></i></div><b class="sm">${cnt(s)}</b></div>`).join('');
+ const recent=[...T].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,6).map(rowTask).join('');
+ return`<div class="hero"><h1>${esc(t('hello',{n:S.user?.username||''}))}</h1><p class="muted">${esc(t('helloSub'))}</p></div>
+ <div class="stats">${stat('task',t('totalTasks'),total,'c1',0)}${stat('folder',t('totalProjects'),S.projects.length,'c2',1)}${stat('clock',t('inProgress'),cnt('IN_PROGRESS'),'c3',2)}${stat('check',t('done'),done,'c4',3)}${stat('bolt',t('urgent'),urg,'c5',4)}</div>
+ <div class="dgrid"><div class="card pad" style="--i:5"><h3>${esc(t('progress'))}</h3><div class="ringwrap"><svg viewBox="0 0 120 120" class="ring"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6c5ce7"/><stop offset="1" stop-color="#00bfa6"/></linearGradient></defs><circle class="rbg" cx="60" cy="60" r="52"/><circle class="rfg" cx="60" cy="60" r="52" data-ring="${pct}"/></svg><div class="rnum"><span data-n="${pct}">0</span></div></div></div>
+ <div class="card pad" style="--i:6"><h3>${esc(t('byStatus'))}</h3>${bars}</div></div>
+ <div class="card list" style="--i:7"><div class="cardh"><h3>${esc(t('recent'))}</h3></div>${recent||empty('task',t('emptyTasks'),t('emptyTasksSub'),'newtask',t('newTask'))}</div>`}
+
+function projCard(p,i,ts,special){
+ const id=String(pId(p)),dn=ts.filter(x=>x.status==='DONE').length,pc=ts.length?Math.round(dn*100/ts.length):0,hue=special?220:(Number(id)*47+210)%360;
+ return`<article class="card proj${S.open.has(id)?' open':''}" data-pid="${esc(id)}" style="--i:${Math.min(i,10)};--h:${isNaN(hue)?250:hue}">
+ <header class="ph" data-toggle><span class="pdot"></span><div class="grow"><h3>${esc(pName(p))}</h3><div class="muted xs">${special?'':esc(fmt(p.createdAt))+' · '}${esc(t('tasksCount',{n:ts.length}))}</div></div>
+ ${special?'':`<button class="icb" data-act="addtask" data-id="${esc(id)}" title="${esc(t('addTask'))}">${ic('plus')}</button><button class="icb" data-act="editproject" data-id="${esc(id)}" title="${esc(t('edit'))}">${ic('edit')}</button><button class="icb dng" data-act="delproject" data-id="${esc(id)}" title="${esc(t('delete'))}">${ic('trash')}</button>`}
+ <span class="chev">${ic('chev')}</span></header><div class="bar"><i style="width:${pc}%"></i></div>
+ <div class="pbody"><div class="pin">${ts.length?ts.map(rowTask).join(''):`<p class="muted sm empty-in">${esc(t('noTasksIn'))}</p>`}</div></div></article>`}
+function vProjects(){
+ const none=S.tasks.filter(x=>!projOf(x));
+ const hint=(S.tasks.some(x=>taskPid(x)==null&&(x.projectName||x.project))&&!LS.get('hint1'))?`<div class="note"><span class="grow">${esc(t('noPidHint'))}</span><button class="icb sm" data-act="hidehint">${ic('x')}</button></div>`:'';
+ const cards=S.projects.map((p,i)=>projCard(p,i,S.tasks.filter(x=>projOf(x)&&String(pId(projOf(x)))===String(pId(p))),false)).join('')+(none.length?projCard({projectId:'__none',projectName:t('unassigned')},S.projects.length,none,true):'');
+ return`<div class="phead"><div><h1>${esc(t('n_projects'))}</h1><p class="muted">${S.projects.length} · ${S.tasks.length} ${esc(t('n_tasks'))}</p></div><button class="btn primary" data-act="newproject">${ic('plus')}${esc(t('newProject'))}</button></div>${hint}
+ ${cards?`<div class="pgrid">${cards}</div>`:empty('folder',t('emptyProj'),t('emptyProjSub'),'newproject',t('newProject'))}`}
+
+function filtered(){const q=S.f.q.trim().toLowerCase();return S.tasks.filter(x=>{
+ if(S.f.prio&&x.priority!==S.f.prio)return false;
+ if(S.f.proj==='__none'){if(projOf(x))return false}else if(S.f.proj){const p=projOf(x);if(!p||String(pId(p))!==S.f.proj)return false}
+ return!q||(tName(x)+' '+(x.description||'')+' '+taskProjectName(x)).toLowerCase().includes(q)})}
+function tasksBody(){
+ if(!S.tasks.length)return empty('task',t('emptyTasks'),t('emptyTasksSub'),'newtask',t('newTask'));
+ const F=filtered();
+ if(S.f.mode==='list')return`<div class="card list">${F.map(rowTask).join('')||`<div class="empty"><p class="muted">${esc(t('noMatch'))}</p><button class="btn ghost" data-act="clear">${esc(t('clear'))}</button></div>`}</div>`;
+ return`<div class="board">${STATUSES.map((s,i)=>{const c=F.filter(x=>x.status===s);return`<section class="col card" data-col="${s}" style="--i:${i}"><h4><span class="dot s-${s}"></span>${esc(t('s_'+s))}<em>${c.length}</em></h4><div class="cards">${c.map(tCard).join('')||`<p class="muted xs center dz">${esc(t('dropHere'))}</p>`}</div></section>`}).join('')}</div>`}
+function vTasks(){
+ const po=`<option value="">${esc(t('allProj'))}</option><option value="__none"${S.f.proj==='__none'?' selected':''}>${esc(t('unassigned'))}</option>`+S.projects.map(p=>`<option value="${esc(pId(p))}"${String(S.f.proj)===String(pId(p))?' selected':''}>${esc(pName(p))}</option>`).join('');
+ const pr=`<option value="">${esc(t('allPrio'))}</option>`+PRIOS.map(p=>`<option value="${p}"${S.f.prio===p?' selected':''}>${esc(t('p_'+p))}</option>`).join('');
+ return`<div class="phead"><h1>${esc(t('n_tasks'))}</h1><button class="btn primary" data-act="newtask">${ic('plus')}${esc(t('newTask'))}</button></div>
+ <div class="card toolbar"><label class="sbox">${ic('search')}<input data-filter="q" value="${esc(S.f.q)}" placeholder="${esc(t('search'))}"></label><select class="mini lg" data-filter="prio">${pr}</select><select class="mini lg" data-filter="proj">${po}</select>
+ <div class="seg"><button data-mode="board" class="${S.f.mode==='board'?'on':''}" title="${esc(t('board'))}">${ic('grid')}</button><button data-mode="list" class="${S.f.mode==='list'?'on':''}" title="${esc(t('list'))}">${ic('list')}</button></div></div>
+ <div id="tbody">${tasksBody()}</div>`}
+
+const userRow=(u,i)=>`<tr style="--i:${Math.min(i,12)}"><td>${i+1}</td><td><div class="ucell"><span class="av sm">${esc(ini(u.username))}</span>${esc(u.username)}</div></td><td>${esc(u.email)}</td><td>${u.role?`<span class="badge r-${esc(u.role)}">${esc(u.role)}</span>`:'<span class="muted">—</span>'}</td><td class="ra">${u.id!=null?userBtns(u.id,u.role):''}</td></tr>`;
+const userBtns=(id,role)=>`<button class="icb" data-act="role" data-id="${esc(id)}" data-role="${esc(role||'')}" title="${esc(t('changeRole'))}">${ic('shield')}</button><button class="icb dng" data-act="deluser" data-id="${esc(id)}" title="${esc(t('delete'))}">${ic('trash')}</button>`;
+const userCard=(u,id)=>`<div class="ucard"><span class="av">${esc(ini(u.username))}</span><div class="grow"><b>${esc(u.username)}</b><div class="muted sm">${esc(u.email)}</div>${u.role?`<span class="badge r-${esc(u.role)}">${esc(u.role)}</span>`:''}</div>${userBtns(id,u.role)}</div>`;
+async function vAdmin(){
+ let users;
+ try{users=await A.users()}catch(e){
+  if(e.status===401)return'';
+  if(e.status===403)return`<div class="card">${empty('shield',t('denied'),t('deniedSub'))}</div>`;
+  return`<div class="card">${empty('x',e.message,'')}<div class="center" style="padding-bottom:26px"><button class="btn ghost" data-act="reload">${esc(t('retry'))}</button></div></div>`}
+ users=Array.isArray(users)?users:[];const noId=users.length&&!users.some(u=>u.id!=null);
+ return`<div class="phead"><div><h1>${esc(t('n_admin'))}</h1></div></div>
+ <div class="stats">${stat('users',t('users'),users.length,'c1',0)}${stat('shield','ADMIN',users.filter(u=>u.role==='ADMIN').length,'c5',1)}</div>
+ ${noId?`<div class="note"><span class="grow">${esc(t('noIdHint'))}</span></div>`:''}
+ <div class="card" style="--i:2"><div class="cardh"><h3>${esc(t('users'))}</h3><label class="sbox" style="flex:0 1 260px">${ic('search')}<input data-ufilter placeholder="${esc(t('search'))}"></label></div>
+ <div class="tscroll"><table class="tbl" id="utbl"><thead><tr><th>#</th><th>${esc(t('username'))}</th><th>${esc(t('email'))}</th><th>${esc(t('role'))}</th><th></th></tr></thead><tbody>${users.map(userRow).join('')}</tbody></table></div></div>
+ <div class="agrid"><div class="card pad" style="--i:3"><h3>${esc(t('createAdmin'))}</h3><form data-form="mkadmin" novalidate style="margin-top:14px">
+ <label class="f"><span>${esc(t('username'))}</span><input name="username" autocomplete="off" data-rule="req|min:3|max:20"><small class="err"></small></label>
+ <label class="f"><span>${esc(t('email'))}</span><input name="email" type="email" autocomplete="off" data-rule="req|email"><small class="err"></small></label>
+ <label class="f"><span>${esc(t('password'))}</span><input name="password" type="password" autocomplete="new-password" data-rule="req|min:8"><small class="err"></small></label>
+ <button class="btn primary">${ic('plus')}${esc(t('createAdmin'))}</button></form></div>
+ <div class="card pad" style="--i:4"><h3>${esc(t('lookup'))}</h3><form data-form="lookup" novalidate style="margin-top:14px"><label class="f"><span>${esc(t('userId'))}</span><input name="uid" type="number" min="1" data-rule="req"><small class="err"></small></label><button class="btn primary">${ic('search')}${esc(t('find'))}</button></form><div id="lookres"></div></div></div>`}
+
+function vProfile(){
+ const u=S.user||{};
+ return`<div class="phead"><h1>${esc(t('profileTitle'))}</h1></div><div class="pgrid2">
+ <div class="card pad profile" style="--i:0"><div class="av xl">${esc(ini(u.username||u.email))}</div><h2>${esc(u.username)}</h2><p class="muted">${esc(u.email)}</p></div>
+ <div class="card pad" style="--i:1"><h3>${esc(t('edit'))}</h3><form data-form="profile" novalidate style="margin-top:14px"><label class="f"><span>${esc(t('username'))}</span><input name="uname" value="${esc(u.username)}" data-rule="req|max:20"><small class="err"></small></label><button class="btn primary">${esc(t('save'))}</button></form></div>
+ <div class="card pad danger-zone" style="--i:2"><h3>${esc(t('dangerZone'))}</h3><p class="muted">${esc(t('delAccMsg'))}</p><button class="btn danger" data-act="delaccount">${ic('trash')}${esc(t('delAccount'))}</button></div></div>`}
+
+/* ===== actions ===== */
+function projectModal(id){
+ const p=id!=null&&id!==''?S.projects.find(x=>String(pId(x))===String(id)):null;
+ const m=openModal(`<h3>${esc(p?t('editProject'):t('newProject'))}</h3><form novalidate>
+ <label class="f"><span>${esc(t('projectName'))}</span><input name="pname" data-rule="req|min:3|max:72" value="${esc(p?pName(p):'')}"><small class="err"></small></label>
+ <label class="f"><span>${esc(t('projectDesc'))}</span><textarea name="pdesc" rows="3" data-rule="max:256">${esc(p?.projectDescription??p?.description??'')}</textarea><small class="err"></small></label>
+ <div class="actions"><button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary">${esc(p?t('save'):t('create'))}</button></div></form>`);
+ const f=$('form',m.el);$('[data-x]',m.el).onclick=m.close;
+ f.onsubmit=async e=>{e.preventDefault();if(!validateForm(f))return;const b=$('.primary',f);busy(b,1);
+  const body={projectName:f.elements.pname.value.trim(),projectDescription:f.elements.pdesc.value.trim()};
+  try{p?await A.updProject(id,body):await A.addProject(body);toast(t('saved'));m.close();await refreshProjects();renderView(true)}catch(err){toast(err.message,'err');busy(b,0)}}}
+async function delProject(id){
+ const p=S.projects.find(x=>String(pId(x))===String(id));
+ if(!await confirmBox(t('delProjMsg',{n:p?pName(p):'#'+id})))return;
+ try{await A.delProject(id);toast(t('deleted'));S.open.delete(String(id));await loadData();renderView(true)}catch(e){toast(e.message,'err')}}
+function taskFormHtml(tk,defPid){
+ const pid=tk?taskPid(tk):defPid,pri=(tk&&tk.priority)||'MEDIUM';
+ return`<h3>${esc(tk?t('editTask'):t('newTask'))}</h3><form novalidate>
+ <label class="f"><span>${esc(t('title'))}</span><input name="tname" data-rule="req|min:3|max:72" value="${esc(tk?tName(tk):'')}"><small class="err"></small></label>
+ <label class="f"><span>${esc(t('description'))}</span><textarea name="tdesc" rows="3" data-rule="max:256">${esc(tk?.description||'')}</textarea><small class="err"></small></label>
+ <div class="two"><label class="f"><span>${esc(t('priority'))}</span><select name="tprio">${PRIOS.map(p=>`<option value="${p}"${p===pri?' selected':''}>${esc(t('p_'+p))}</option>`).join('')}</select></label>
+ <label class="f"><span>${esc(t('project'))}</span><select name="tproj"><option value="">${esc(t('noProject'))}</option>${S.projects.map(p=>`<option value="${esc(pId(p))}"${String(pid)===String(pId(p))?' selected':''}>${esc(pName(p))}</option>`).join('')}</select></label></div>
+ <div class="actions">${tk?`<button type="button" class="btn ghost" data-del style="color:var(--danger);margin-right:auto">${ic('trash')}${esc(t('delete'))}</button>`:''}<button type="button" class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary">${esc(tk?t('save'):t('create'))}</button></div></form>`}
+function fillTask(m,tk,defPid){
+ m.box.innerHTML=taskFormHtml(tk,defPid);const f=$('form',m.box);$('[data-x]',m.box).onclick=m.close;
+ const d=$('[data-del]',m.box);if(d)d.onclick=async()=>{if(await delTask(tk.id))m.close()};
+ f.onsubmit=async e=>{e.preventDefault();if(!validateForm(f))return;const b=$('.primary',f);busy(b,1);
+  const pid=f.elements.tproj.value,body={title:f.elements.tname.value.trim(),description:f.elements.tdesc.value.trim(),priority:f.elements.tprio.value,projectId:pid?Number(pid):null};
+  try{await (tk?A.updTask(tk.id,body):A.addTask(body));
+   toast(t('saved'));m.close();await refreshTasks();renderView(true)}catch(err){toast(err.message,'err');busy(b,0)}}
+ const first=$('input',f);first&&first.focus()}
+function taskModal(tk,defPid){const m=openModal('');fillTask(m,tk,defPid);return m}
+async function openTask(id){
+ const m=openModal('<div class="sk" style="height:240px"></div>');let tk=S.tasks.find(x=>String(x.id)===String(id));
+ try{tk={...tk,...await A.task(id)}}catch(e){if(!tk){m.close();if(e.status!==401)toast(e.message,'err');return}}
+ fillTask(m,tk)}
+async function delTask(id){
+ const x=S.tasks.find(k=>String(k.id)===String(id));
+ if(!await confirmBox(t('delTaskMsg',{n:x?tName(x):'#'+id})))return false;
+ try{await A.delTask(id);toast(t('deleted'));await refreshTasks();renderView(true);return true}catch(e){toast(e.message,'err');return false}}
+async function moveTask(id,status){
+ const x=S.tasks.find(k=>String(k.id)===String(id));if(!x||x.status===status)return;
+ const old=x.status;x.status=status;renderView(true);
+ try{const r=await A.setStatus(id,status);if(r&&typeof r==='object'&&!Array.isArray(r))Object.assign(x,r)}catch(e){x.status=old;renderView(true);if(e.status!==401)toast(e.message,'err')}}
+function roleModal(id,cur){
+ const m=openModal(`<h3>${esc(t('changeRole'))}</h3><p class="muted" style="margin-bottom:14px">#${esc(id)}</p><label class="f"><span>${esc(t('role'))}</span><select id="rsel">${['USER','ADMIN'].map(r=>`<option${r===cur?' selected':''}>${r}</option>`).join('')}</select></label><div class="actions"><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn primary" data-ok>${esc(t('apply'))}</button></div>`);
+ $('[data-x]',m.el).onclick=m.close;
+ const ok=$('[data-ok]',m.el);ok.onclick=async()=>{const r=$('#rsel',m.el).value;
+  if(!await confirmBox(t('roleMsg',{id,r}),{danger:false,okText:t('apply')}))return;busy(ok,1);
+  try{await A.setRole({role:r,id});toast(t('roleUpdated'));m.close();renderView(false)}catch(e){toast(e.message,'err');busy(ok,0)}}}
+async function delUser(id){
+ if(!await confirmBox(t('delUserMsg',{id})))return;
+ try{await A.delUser(id);toast(t('userDeleted'));renderView(false)}catch(e){toast(e.message,'err')}}
+function delAccount(){
+ const u=S.user||{},need=u.username||u.email||'';
+ const m=openModal(`<h3>${esc(t('delAccount'))}</h3><p class="muted" style="margin-bottom:14px">${esc(t('delAccMsg'))}</p><label class="f"><span>${esc(need)}</span><input id="dc" autocomplete="off"></label><div class="actions"><button class="btn ghost" data-x>${esc(t('cancel'))}</button><button class="btn danger" data-ok disabled>${esc(t('delete'))}</button></div>`);
+ const ok=$('[data-ok]',m.el),inp=$('#dc',m.el);$('[data-x]',m.el).onclick=m.close;
+ inp.oninput=()=>{ok.disabled=!need||inp.value.trim()!==need};
+ ok.onclick=async()=>{busy(ok,1);try{await A.delMe();m.close();logout(false);toast(t('deleted'))}catch(e){toast(e.message,'err');busy(ok,0);ok.disabled=false}}}
+
+/* ===== events ===== */
+function onMainClick(e){
+ const a=e.target.closest('[data-act]');
+ if(a){const id=a.dataset.id;switch(a.dataset.act){
+  case'newproject':return projectModal();case'editproject':return projectModal(id);case'delproject':return delProject(id);
+  case'newtask':return taskModal(null,'');case'addtask':return taskModal(null,id);case'deltask':return delTask(id);
+  case'hidehint':LS.set('hint1','1');a.closest('.note').remove();return;
+  case'role':return roleModal(id,a.dataset.role);case'deluser':return delUser(id);case'delaccount':return delAccount();
+  case'reload':return renderView(false);
+  case'clear':S.f.q='';S.f.prio='';S.f.proj='';return renderView(true)}return}
+ const md=e.target.closest('[data-mode]');if(md){S.f.mode=md.dataset.mode;LS.set('mode',S.f.mode);return renderView(true)}
+ const tg=e.target.closest('[data-toggle]');if(tg){const c=tg.closest('[data-pid]'),k=c.dataset.pid;c.classList.toggle('open');c.classList.contains('open')?S.open.add(k):S.open.delete(k);return}
+ const tk=e.target.closest('[data-tid]');if(tk&&!e.target.closest('select'))openTask(tk.dataset.tid)}
+function onMainInput(e){
+ const el=e.target;
+ if(el.dataset.filter!==undefined){S.f[el.dataset.filter]=el.value;const b=$('#tbody');if(b)b.innerHTML=tasksBody();return}
+ if(el.dataset.ufilter!==undefined){const q=el.value.toLowerCase();$$('#utbl tbody tr').forEach(r=>{r.hidden=!r.textContent.toLowerCase().includes(q)})}}
+function onMainChange(e){
+ const s=e.target.closest('[data-status]');if(s){moveTask(s.dataset.status,s.value);return}
+ if(e.target.dataset.filter!==undefined)onMainInput(e)}
+async function onMainSubmit(e){
+ const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();if(!validateForm(f))return;
+ const b=$('.primary',f);busy(b,1);
+ try{switch(f.dataset.form){
+  case'mkadmin':await A.mkAdmin({username:f.elements.username.value.trim(),email:f.elements.email.value.trim(),password:f.elements.password.value});toast(t('adminCreated'));renderView(false);return;
+  case'lookup':{const id=f.elements.uid.value.trim(),u=await A.user(id);$('#lookres').innerHTML=userCard(u||{},id);break}
+  case'profile':{const old=S.user?.username,r=await A.updMe({username:f.elements.uname.value.trim()});S.user={...S.user,...r};updateUserChip();toast(t('saved'));
+   if(old&&jwt()?.sub===old&&old!==S.user.username){toast(t('reloginNeeded'));setTimeout(()=>logout(false),1800)}else renderView(true);return}}}
+ catch(err){if(err.status!==401)toast(err.message,'err')}
+ busy(b,0)}
+function bindMain(){
+ const m=$('#main');let dragId=null;
+ m.addEventListener('click',onMainClick);m.addEventListener('input',onMainInput);m.addEventListener('change',onMainChange);m.addEventListener('submit',onMainSubmit);
+ m.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.tcard');if(!c)return;dragId=c.dataset.tid;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';c.classList.add('drag')});
+ m.addEventListener('dragend',()=>{dragId=null;$$('.drag,.over',m).forEach(x=>x.classList.remove('drag','over'))});
+ m.addEventListener('dragover',e=>{const c=e.target.closest('.col');if(c&&dragId){e.preventDefault();c.classList.add('over')}});
+ m.addEventListener('dragleave',e=>{const c=e.target.closest('.col');if(c&&!c.contains(e.relatedTarget))c.classList.remove('over')});
+ m.addEventListener('drop',e=>{const c=e.target.closest('.col');if(!c||!dragId)return;e.preventDefault();c.classList.remove('over');const id=dragId;dragId=null;moveTask(id,c.dataset.col)})}
+document.addEventListener('click',e=>{
+ if(e.target.closest('[data-theme-btn]')){theme=theme==='dark'?'light':'dark';LS.set('theme',theme);applyTheme();return}
+ if(e.target.closest('[data-menu]')){document.body.classList.toggle('nav-open');return}
+ if(e.target.closest('[data-logout]')){logout(false);return}
+ if(e.target.closest('.nav'))document.body.classList.remove('nav-open')});
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-lang]');if(s){lang=s.value;LS.set('lang',lang);document.documentElement.lang=lang;if(S.token){renderShell();route()}else authPage()}});
+window.addEventListener('hashchange',()=>{if(S.token)route()});
+setInterval(()=>{if(S.token&&expired())logout(true)},30000);
+
+/* ===== boot ===== */
+document.documentElement.lang=lang;applyTheme();
+if(S.token&&!expired())enter();else{S.token='';LS.del('token');authPage()}
+</script>
+</body>
+</html>

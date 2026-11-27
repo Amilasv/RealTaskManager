@@ -12,25 +12,34 @@ import java.util.List;
 @Component
 public class TaskMapper {
 
-    public Task toTask(TaskRequestDto dto){
+    public Task toTask(TaskRequestDto dto) {
         Task task = new Task();
+
         task.setTitle(dto.getTitle());
         task.setDescription(dto.getDescription());
         task.setPriority(dto.getPriority());
+
         return task;
     }
 
-    public TaskResponseDto toResponseDto(Task task){
-        TaskResponseDto taskResponseDto = new TaskResponseDto();
-        taskResponseDto.setId(task.getId());
-        taskResponseDto.setName(task.getTitle());
-        taskResponseDto.setDescription(task.getDescription());
-        taskResponseDto.setPriority(task.getPriority());
-        taskResponseDto.setCreatedAt(task.getCreatedAt());
-        taskResponseDto.setStatus(task.getStatus());
+    public TaskResponseDto toResponseDto(Task task) {
 
-        return taskResponseDto;
+        TaskResponseDto response = new TaskResponseDto();
 
+        response.setId(task.getId());
+        response.setTitle(task.getTitle());
+        response.setDescription(task.getDescription());
+        response.setPriority(task.getPriority());
+        response.setStatus(task.getStatus());
+        response.setCreatedAt(task.getCreatedAt());
+        response.setDueDate(task.getDueDate());
+
+        if (task.getProject() != null) {
+            response.setProjectId(task.getProject().getId());
+            response.setProjectName(task.getProject().getProjectName());
+        }
+
+        return response;
     }
 
     public List<TaskResponseDto> toResponseList(List<Task> tasks) {
