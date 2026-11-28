@@ -223,9 +223,9 @@ function normalizeApiBase(value) {
     return url;
 }
 
-let API = normalizeApiBase(LS.get('api', 'http://localhost:8080/api'));
+let API = normalizeApiBase(LS.get('api', location.origin + '/api'));
 let theme = LS.get('theme');
-let authMode = 'login';
+let authMode = 'register';
 if(theme!=='dark'&&theme!=='light')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
 // Köhnə brauzer xəritələməsi artıq istifadə edilmir: əlaqə backend-dən gəlir.
 LS.del('tmap');

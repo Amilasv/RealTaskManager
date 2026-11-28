@@ -40,9 +40,6 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/index.html",
-                                "/**/*.css",
-                                "/**/*.js",
-                                "/favicon.ico",
                                 "/auth/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
