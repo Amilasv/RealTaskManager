@@ -223,7 +223,7 @@ function normalizeApiBase(value) {
     return url;
 }
 
-let API = normalizeApiBase(LS.get('api', location.origin + '/api'));
+let API = normalizeApiBase(LS.get('api', 'https://taskmanager-vovr.onrender.com/api'));
 let theme = LS.get('theme');
 let authMode = 'register';
 if(theme!=='dark'&&theme!=='light')theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
