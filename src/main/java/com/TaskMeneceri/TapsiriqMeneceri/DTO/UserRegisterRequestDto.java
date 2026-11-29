@@ -21,7 +21,7 @@ public class UserRegisterRequestDto {
 
     @NotBlank
     @NotNull
-    @Size(min = 8)
+    @Size(min = 8 , max = 25)
     private String password;
 
     public String getUsername() {
